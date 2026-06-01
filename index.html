@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFAITH Engine - The Star in the Night (A1)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&family=Cinzel:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: radial-gradient(circle at top, #081122 0%, #03060a 60%, #000000 100%);
+            color: #f4f4f5; 
+            overflow: hidden; 
+            margin: 0; height: 100vh; width: 100vw;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Classic Fonts */
+        .font-serif-classic { font-family: 'Playfair Display', serif; }
+        .font-sans-ui { font-family: 'Inter', sans-serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        /* V1.0 Easy Reader Aesthetics - Starry Night */
+        .night-sky {
+            position: absolute; inset: 0;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+            opacity: 0.5; mix-blend-mode: color-dodge; pointer-events: none; z-index: 0;
+            animation: drift 120s linear infinite;
+        }
+        @keyframes drift { 0% { background-position: 0 0; } 100% { background-position: 1000px 1000px; } }
+
+        /* The Great Star Glow */
+        .star-glow {
+            position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+            width: 80vw; height: 80vw; border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(212, 175, 55, 0.05) 30%, transparent 70%);
+            pointer-events: none; z-index: 0; animation: pulseGlow 6s infinite alternate ease-in-out;
+        }
+        @keyframes pulseGlow { 0% { opacity: 0.6; transform: translateX(-50%) scale(0.9); } 100% { opacity: 1.2; transform: translateX(-50%) scale(1.1); } }
+
+        .leather-overlay {
+            position: absolute; inset: 0;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-leather.png");
+            opacity: 0.3; mix-blend-mode: multiply; pointer-events: none; z-index: 0;
+        }
+
+        /* Architectural Framework */
+        .gold-foil-frame { position: fixed; inset: 15px 25px; pointer-events: none; z-index: 49; border: 1px solid rgba(212, 175, 55, 0.15); outline: 1px dashed rgba(212, 175, 55, 0.08); outline-offset: -5px; }
+        .gilded-edges { position: fixed; top: 0; bottom: 0; width: 12px; pointer-events: none; z-index: 10; background: repeating-linear-gradient(to bottom, #8B6508 0px, #D4AF37 2px, #B8860B 4px, #FFD700 5px); box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
+        .gilded-edge-left { left: 0; border-right: 2px solid rgba(0,0,0,0.9); }
+        .gilded-edge-right { right: 0; border-left: 2px solid rgba(0,0,0,0.9); }
+        .bookmark-ribbon { position: fixed; top: -10px; right: 12%; width: 45px; height: 160px; z-index: 60; background: linear-gradient(to right, #050a14, #0a1428, #1a2c54, #0a1428, #050a14); box-shadow: -5px 10px 20px rgba(0,0,0,0.8), inset 0 -10px 20px rgba(0,0,0,0.5); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); pointer-events: none; transform: rotate(3deg); border-bottom: 2px solid rgba(212,175,55,0.5); }
+
+        /* UI Elements */
+        .safe-scroll-container { display: flex; flex-direction: column; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 0 30px;}
+        .safe-scroll-container::-webkit-scrollbar { width: 5px; }
+        .safe-scroll-container::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.4); border-radius: 5px; }
+        .safe-scroll-content { margin: auto; width: 100%; padding: 4rem 1rem 8rem 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        .bible-card { background: linear-gradient(180deg, rgba(8, 12, 20, 0.95) 0%, rgba(3, 5, 10, 0.98) 100%); backdrop-filter: blur(20px); border: 2px solid #101828; box-shadow: 0 0 0 1px rgba(212,175,55,0.1), 0 0 0 4px rgba(5,10,15,0.8), 0 0 0 5px rgba(212,175,55,0.3), 0 30px 60px rgba(0,0,0,0.9); border-radius: 6px; position: relative; width: 100%; max-width: 1000px; padding: 3rem; }
+        .bible-card::before { content: ''; position: absolute; inset: 8px; border: 1px dashed rgba(212,175,55,0.2); pointer-events: none; }
+        
+        .btn-gold { background: linear-gradient(135deg, #FFDF73 0%, #D4AF37 40%, #996515 80%, #5c3c08 100%); color: #050505; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; border: 1px solid #FFED99; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3), inset 0 2px 5px rgba(255,255,255,0.5); transition: all 0.3s ease; border-radius: 3px; padding: 16px 36px; cursor: pointer; text-shadow: 0 1px 1px rgba(255,255,255,0.3); }
+        .btn-gold:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6); }
+
+        /* The Constellation Mechanic */
+        .constellation-area { position: relative; width: 100%; max-width: 700px; height: 400px; background: radial-gradient(circle at center, #0a1128 0%, #03060a 100%); border: 1px solid #1a2c54; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 40px rgba(0,0,0,0.9); margin: 0 auto; }
+        .c-star { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%); cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; }
+        .c-star-glow { position: absolute; inset: 0; background: #D4AF37; border-radius: 50%; filter: blur(4px); opacity: 0.6; transition: all 0.3s; }
+        .c-star-core { position: relative; width: 8px; height: 8px; background: #FFF; border-radius: 50%; box-shadow: 0 0 10px #FFF; z-index: 2; transition: all 0.3s; }
+        .c-star:hover .c-star-glow { opacity: 1; filter: blur(8px); transform: scale(1.5); }
+        .c-star.active .c-star-core { background: #D4AF37; box-shadow: 0 0 15px #FFD700; transform: scale(1.5); }
+        .c-word { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #a3b8cc; text-shadow: 0 2px 4px rgba(0,0,0,0.8); pointer-events: none; opacity: 0.8; transition: all 0.3s; font-weight: bold; white-space: nowrap;}
+        .c-star.active .c-word { color: #D4AF37; opacity: 1; text-shadow: 0 0 10px rgba(212,175,55,0.8); font-size: 1.4rem;}
+        svg.constellation-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        /* Easy Reader Story Chunk */
+        .reader-chunk { background: rgba(255,255,255,0.02); border-left: 4px solid #D4AF37; padding: 2rem; margin-bottom: 2rem; border-radius: 0 8px 8px 0; transition: all 0.5s; }
+        .reader-chunk:hover { background: rgba(212,175,55,0.05); }
+
+        /* Teacher Tools */
+        .side-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 500px; height: 100vh; background: rgba(3, 6, 10, 0.98); backdrop-filter: blur(20px); border-left: 2px solid #D4AF37; z-index: 100; transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0,0,0,0.9); }
+        .side-panel.open { right: 0; }
+        .praise-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .praise-text { font-family: 'Playfair Display', serif; font-size: 5rem; color: #FFD700; text-shadow: 0 0 40px rgba(212,175,55,1), 0 0 80px rgba(212,175,55,0.6); animation: praiseFade 3s ease-out forwards; font-weight: 900; font-style: italic; }
+        
+        @keyframes praiseFade { 0% { opacity: 0; transform: scale(0.5); } 20% { opacity: 1; transform: scale(1.1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        /* Illuminated Manuscript & Sandbox CSS */
+        .vocab-trigger { color: #D4AF37; border-bottom: 2px dashed rgba(212,175,55,0.4); cursor: pointer; transition: all 0.3s; position: relative; font-weight: bold; }
+        .vocab-trigger:hover { color: #fff; border-bottom-style: solid; text-shadow: 0 0 15px rgba(212,175,55,0.9); }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slideDownFade { animation: slideDownFade 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="selection:bg-[#D4AF37]/30 selection:text-white">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const t = (obj, lang) => {
+            if (!obj) return '';
+            if (typeof obj === 'string') return obj;
+            return obj[lang] || obj['en'] || '';
+        };
+
+        const Icon = ({ name, size = 24, className = "" }) => <i className={`fa-solid fa-${name} ${className}`} style={{ fontSize: size }}></i>;
+        
+        const Divider = () => (
+            <div className="flex items-center justify-center w-full my-8 opacity-60">
+                <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent"></div>
+                <div className="mx-6 text-[#D4AF37] text-sm"><Icon name="star" size={14} /></div>
+                <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-[#D4AF37] to-transparent"></div>
+            </div>
+        );
+
+        // ==========================================
+        // 🛠️ TEACHER TOOLS
+        // ==========================================
+        const TeacherTools = ({ lang, toggleLang }) => {
+            const [open, setOpen] = useState(false);
+            const [praise, setPraise] = useState(false);
+
+            const triggerPraise = () => { setPraise(true); setTimeout(() => setPraise(false), 3000); };
+
+            return (
+                <React.Fragment>
+                    <div className="fixed top-6 right-6 z-[100] flex gap-4">
+                        <button onClick={toggleLang} className={`bg-black/80 border text-[#D4AF37] px-4 h-12 rounded transition-all font-bold text-xs uppercase tracking-widest backdrop-blur-md shadow-lg ${lang === 'pt' ? 'border-[#D4AF37] bg-[#D4AF37]/20 shadow-[0_0_15px_rgba(212,175,55,0.4)]' : 'border-[#D4AF37]/50 hover:bg-[#D4AF37]/10'}`}>
+                            <Icon name="globe" size={14} className="mr-2"/> {lang === 'en' ? 'EN' : 'PT'}
+                        </button>
+                        <button onClick={() => setOpen(!open)} className="bg-black/80 border border-[#D4AF37]/50 text-[#D4AF37] w-12 h-12 rounded hover:bg-[#D4AF37]/20 transition-all flex items-center justify-center backdrop-blur-md shadow-lg"><Icon name="feather" size={18} /></button>
+                        <button onClick={triggerPraise} className="bg-black/80 border border-emerald-500/50 text-emerald-400 w-12 h-12 rounded hover:bg-emerald-500/20 transition-all flex items-center justify-center backdrop-blur-md shadow-lg"><Icon name="star" size={18} /></button>
+                    </div>
+
+                    <div className={`side-panel p-8 ${open ? 'open' : ''}`}>
+                        <div className="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
+                            <h2 className="text-[#D4AF37] font-serif-classic text-2xl italic flex items-center gap-3"><Icon name="feather" size={20}/> Theological Notes</h2>
+                            <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-white"><Icon name="xmark" size={28}/></button>
+                        </div>
+                        <textarea className="flex-1 w-full bg-black/50 border border-zinc-800 rounded p-6 text-zinc-300 font-sans-ui text-lg leading-relaxed resize-none outline-none focus:border-[#D4AF37]" placeholder={lang === 'en' ? "Write notes..." : "Escreva as notas da aula..."}></textarea>
+                    </div>
+
+                    {praise && (
+                        <div className="praise-overlay">
+                            <div className="praise-text flex flex-col items-center">
+                                <Icon name="crown" size={100} className="mb-6 text-[#D4AF37]" />
+                                <span>{lang === 'en' ? "EXCELLENT!" : "EXCELENTE!"}</span>
+                            </div>
+                        </div>
+                    )}
+                </React.Fragment>
+            );
+        };
+
+        // ==========================================
+        // 🧩 V1.0 EASY READER MECHANICS
+        // ==========================================
+
+        const CoverSlide = ({ s, lang, next }) => (
+            <div className="text-center animate-fadeIn flex flex-col items-center w-full max-w-4xl z-10">
+                <Icon name="star" size={60} className="text-[#D4AF37] mb-8 drop-shadow-[0_0_30px_rgba(212,175,55,1)] animate-pulse" />
+                <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.5em] text-xs uppercase mb-6 drop-shadow-md">WOLFAITH: The First Steps</p>
+                <h1 className="text-5xl md:text-8xl font-serif-classic text-white mb-6 italic tracking-tight drop-shadow-[0_0_20px_rgba(0,0,0,1)]">{t(s.title, lang)}</h1>
+                <h2 className="text-xl md:text-2xl text-[#8ba8cc] font-sans-ui font-black mb-8 tracking-[0.3em] uppercase drop-shadow-md">{t(s.subtitle, lang)}</h2>
+                
+                <Divider />
+                
+                <div className="flex gap-4 text-xs font-bold text-zinc-300 uppercase tracking-widest mb-12 bg-[#050a14]/80 px-6 py-3 border border-[#D4AF37]/30 rounded backdrop-blur-md">
+                    <span>{s.level}</span> <span className="text-[#D4AF37]">|</span> <span>{s.grammar}</span>
+                </div>
+                <button onClick={next} className="btn-gold text-lg px-12 py-4"><Icon name="book-open" className="mr-3" /> {lang === 'en' ? 'Start Reading' : 'Começar Leitura'}</button>
+            </div>
+        );
+
+        const GuideSlide = ({ s, lang }) => (
+            <div className="bible-card text-left animate-fadeIn z-10 mx-auto">
+                <div className="flex items-center gap-4 mb-8 border-b-2 border-[#D4AF37]/30 pb-6">
+                    <Icon name="scroll" size={40} className="text-[#D4AF37]" />
+                    <h2 className="text-3xl font-serif-classic text-[#D4AF37]">{t(s.title, lang)}</h2>
+                </div>
+                <p className="text-zinc-200 font-sans-ui text-xl leading-relaxed">{t(s.content, lang)}</p>
+            </div>
+        );
+
+        const LexiconSlide = ({ s, lang }) => (
+            <div className="w-full max-w-5xl text-center animate-fadeIn z-10">
+                <h2 className="text-2xl font-sans-ui font-black mb-12 text-[#D4AF37] uppercase tracking-[0.3em] drop-shadow-md">{t(s.title, lang)}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {s.words.map((w, i) => (
+                        <div key={i} className="bible-card !p-8 flex flex-col items-center hover:-translate-y-2 transition-transform shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+                            <div className="w-20 h-20 rounded-full bg-[#0a1128] border border-[#1a2c54] flex items-center justify-center mb-6 shadow-inner">
+                                {w.emoji ? <span className="text-4xl drop-shadow-md">{w.emoji}</span> : <Icon name={w.icon} size={35} className="text-[#D4AF37]" />}
+                            </div>
+                            <p className="text-3xl font-serif-classic text-white mb-3">{w.word}</p>
+                            <p className="text-sm font-sans-ui text-[#8ba8cc] uppercase tracking-widest font-bold">{t(w.meaning, lang)}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const ReaderSlide = ({ s, lang }) => {
+            return (
+                <div className="w-full max-w-4xl mx-auto flex flex-col items-center z-10 animate-fadeIn text-center">
+                    <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">Easy Reader • Chapter {s.chapter}</p>
+                    <h2 className="text-4xl font-serif-classic italic text-white mb-10">{t(s.title, lang)}</h2>
+                    
+                    <div className="w-full text-left">
+                        {s.chunks.map((chunk, i) => (
+                            <div key={i} className="reader-chunk flex gap-6 items-center">
+                                <div className="w-4 h-4 rounded-full bg-[#D4AF37] opacity-50 flex-shrink-0 shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+                                <div>
+                                    <p className={`font-serif-classic text-3xl md:text-4xl leading-relaxed text-white transition-all ${lang === 'pt' ? 'mb-2' : ''}`}>{chunk.en}</p>
+                                    {lang === 'pt' && (
+                                        <p className="font-sans-ui text-lg text-[#D4AF37] uppercase tracking-widest font-bold opacity-90 animate-fadeIn">{chunk.pt}</p>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const GrammarSlide = ({ s, lang }) => (
+            <div className="bible-card text-center animate-fadeIn z-10 mx-auto">
+                <Icon name="puzzle-piece" size={50} className="text-[#D4AF37] mb-6 drop-shadow-md" />
+                <h2 className="text-3xl font-sans-ui font-black mb-4 text-white tracking-[0.2em] uppercase">{t(s.title, lang)}</h2>
+                <p className="text-zinc-400 mb-10 font-serif-classic italic text-xl">{t(s.subtitle, lang)}</p>
+                
+                <div className="grid md:grid-cols-2 gap-6 text-left max-w-3xl mx-auto">
+                    {s.rules.map((rule, idx) => (
+                        <div key={idx} className="bg-[#050a14] border border-[#1a2c54] p-8 rounded shadow-inner">
+                            <p className="text-[#D4AF37] font-bold text-3xl mb-2 font-serif-classic">{rule.enPrefix} <span className="text-white">{rule.enVerb}</span></p>
+                            {lang === 'pt' && (
+                                <p className="text-zinc-500 text-xs uppercase tracking-widest mb-4 border-b border-zinc-800 pb-2 animate-fadeIn">{rule.ptTranslation}</p>
+                            )}
+                            <p className="text-xl text-white font-sans-ui mt-4">{rule.enExample}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const ConstellationSlide = ({ s, lang, nextStep }) => {
+            const [selected, setSelected] = useState([]);
+            const [success, setSuccess] = useState(false);
+
+            const handleStarClick = (id) => {
+                if (success) return;
+                if (!selected.includes(id)) {
+                    const newSelected = [...selected, id];
+                    setSelected(newSelected);
+                    
+                    let isCorrectSequence = true;
+                    for(let i=0; i<newSelected.length; i++) {
+                        if(newSelected[i] !== s.order[i]) isCorrectSequence = false;
+                    }
+
+                    if (!isCorrectSequence) {
+                        setTimeout(() => setSelected([]), 500);
+                    } else if (newSelected.length === s.order.length) {
+                        setSuccess(true);
+                        setTimeout(nextStep, 3500);
+                    }
+                }
+            };
+
+            const getPoints = () => {
+                return selected.map(id => {
+                    const star = s.stars.find(st => st.id === id);
+                    return `${star.x}% ${star.y}%`;
+                }).join(', ');
+            };
+
+            return (
+                <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center z-10 animate-fadeIn text-center">
+                    <h2 className="text-2xl font-sans-ui font-black mb-4 text-[#D4AF37] uppercase tracking-[0.3em] drop-shadow-md">{t(s.title, lang)}</h2>
+                    <p className="text-zinc-300 font-serif-classic italic mb-2 text-xl">{t(s.instruction, lang)}</p>
+                    
+                    <div className="constellation-area mt-8">
+                        <svg className="constellation-lines">
+                            {selected.length > 1 && (
+                                <polyline points={selected.map(id => {
+                                    const st = s.stars.find(st => st.id === id);
+                                    return `${st.x}%, ${st.y}%`;
+                                }).join(' ')} fill="none" stroke="#D4AF37" strokeWidth="2" strokeDasharray="5,5" className="animate-pulse" />
+                            )}
+                        </svg>
+
+                        {s.stars.map(st => (
+                            <div key={st.id} className={`c-star ${selected.includes(st.id) ? 'active' : ''}`} style={{ left: `${st.x}%`, top: `${st.y}%` }} onClick={() => handleStarClick(st.id)}>
+                                <div className="c-star-glow"></div>
+                                <div className="c-star-core"></div>
+                                <div className="c-word">{st.word}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {success && (
+                        <div className="mt-8 animate-fadeIn">
+                            <p className="text-3xl font-serif-classic italic text-white drop-shadow-lg">
+                                <span className="text-[#D4AF37] font-bold mr-2"><Icon name="check" size={24} /></span>
+                                "{s.targetPhrase}"
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const SandboxSlide = ({ s, lang }) => {
+            const [subj, setSubj] = useState(null);
+            
+            const results = {
+                "I": { verb: "am", comp: "the light." },
+                "You": { verb: "are", comp: "safe here." },
+                "He": { verb: "is", comp: "a king." }
+            };
+
+            return (
+                <div className="text-center max-w-4xl animate-fadeIn w-full px-4 z-10 mx-auto">
+                    <Icon name="cubes" size={50} className="text-[#D4AF37] mb-6 drop-shadow-md" />
+                    <h2 className="text-2xl font-sans-ui font-black mb-10 text-[#D4AF37] uppercase tracking-[0.2em] drop-shadow-md">{t(s.title, lang)}</h2>
+                    <div className="flex justify-center gap-6 mb-12 flex-wrap">
+                        {["I", "You", "He"].map(sub => (
+                            <button key={sub} onClick={() => setSubj(sub)} className="bg-black/60 border-2 border-zinc-700 text-white font-bold px-10 py-5 rounded hover:border-[#D4AF37] transition-all shadow-lg text-xl tracking-wider hover:scale-105">
+                                {sub}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="bible-card flex items-center justify-center min-h-[250px] !p-8">
+                        {subj ? (
+                            <p className="text-5xl font-serif-classic italic text-white animate-fadeIn drop-shadow-lg">
+                                {subj} <span className="text-[#D4AF37] font-bold">{results[subj].verb}</span> {results[subj].comp}
+                            </p>
+                        ) : (
+                            <p className="text-3xl text-zinc-600 font-serif-classic italic">{lang === 'en' ? 'Select a subject...' : 'Selecione um sujeito...'}</p>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const DiscussionSlide = ({ s, lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-8 animate-fadeIn z-10 text-center">
+                <Icon name={s.icon || "comments"} size={60} className="text-[#D4AF37] mb-8 opacity-80 drop-shadow-[0_0_15px_rgba(212,175,55,0.5)]" />
+                <h2 className="text-2xl font-sans-ui font-black mb-6 text-[#D4AF37] uppercase tracking-[0.2em]">{t(s.title, lang)}</h2>
+                <p className="text-3xl md:text-5xl text-white font-serif-classic italic leading-relaxed mb-12">"{t(s.question, lang)}"</p>
+                <div className="bg-[#050a14]/80 border border-[#1a2c54]/50 p-8 w-full max-w-2xl text-left backdrop-blur-md rounded shadow-inner">
+                    <p className="text-[#D4AF37] font-bold uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2">
+                        <Icon name="lightbulb" size={14}/> {lang === 'en' ? 'Speaking Starters (A1)' : 'Para Iniciar a Conversa (A1)'}
+                    </p>
+                    <div className="space-y-3">
+                        {t(s.hint, lang).split('/').map((h, i) => (
+                            <p key={i} className="text-lg text-zinc-300 font-sans-ui font-light border-l-2 border-[#1a2c54] pl-4 py-1 hover:border-[#D4AF37] transition-colors cursor-default">
+                                "{h.trim()}"
+                            </p>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const IlluminatedText = ({ lang }) => {
+            const [isBookOpen, setIsBookOpen] = useState(false);
+            const [openKey, setOpenKey] = useState(null);
+
+            const verses = {
+                en: "Jesus says, '{I_am}' the {light} of the {world}. (John 8:12)",
+                pt: "Jesus diz: '{I_am} a {light} do {world}.' (João 8:12)"
+            };
+            
+            const glossary = {
+                "I_am": { 
+                    word: { en: "I AM", pt: "Eu Sou" },
+                    icon: "bolt", 
+                    title: { en: "I AM", pt: "Eu Sou" },
+                    en: "The name of God.", pt: "O nome de Deus.", 
+                    sketch: { en: "Jesus uses the Verb To Be to say He is God.", pt: "Jesus usa o Verbo Ser para dizer que Ele é Deus." } 
+                },
+                "light": { 
+                    word: { en: "light", pt: "luz" },
+                    icon: "sun", 
+                    title: { en: "Light", pt: "Luz" },
+                    en: "What makes us see in the dark.", pt: "O que nos faz ver no escuro.", 
+                    sketch: { en: "A star is a light. Jesus is the greatest star.", pt: "Uma estrela é uma luz. Jesus é a maior estrela." } 
+                },
+                "world": { 
+                    word: { en: "world", pt: "mundo" },
+                    icon: "earth-americas", 
+                    title: { en: "World", pt: "Mundo" },
+                    en: "The earth and all people.", pt: "A terra e todas as pessoas.", 
+                    sketch: { en: "He is not just for one town, but for everyone.", pt: "Ele não é apenas para uma vila, mas para todos." } 
+                }
+            };
+
+            const renderVerse = () => {
+                let res = verses[lang];
+                Object.keys(glossary).forEach(key => {
+                    const displayWord = glossary[key].word[lang];
+                    res = res.replace(`{${key}}`, `<span class="vocab-trigger" data-key="${key}">${displayWord}</span>`);
+                });
+                return <div dangerouslySetInnerHTML={{ __html: res }} onClick={(e) => {
+                    if(e.target.classList.contains('vocab-trigger')) {
+                        const key = e.target.dataset.key;
+                        setOpenKey(openKey === key ? null : key);
+                    }
+                }} />;
+            };
+
+            return (
+                <div className="w-full flex justify-center animate-fadeIn z-10 mx-auto">
+                    {!isBookOpen ? (
+                        <div onClick={() => setIsBookOpen(true)} className="flex flex-col items-center justify-center cursor-pointer group mt-10">
+                            <div className="relative w-56 h-80 bg-[#0a1128] rounded-r-xl border-l-[12px] border-[#03060a] shadow-[25px_25px_40px_rgba(0,0,0,0.9),inset_-5px_0_20px_rgba(0,0,0,0.8)] flex flex-col items-center justify-center transition-all duration-700 group-hover:-translate-y-6 group-hover:shadow-[0_40px_60px_rgba(212,175,55,0.25)]">
+                                <div className="absolute right-0 top-2 bottom-2 w-3 bg-gradient-to-b from-[#D4AF37] via-[#FFF1C5] to-[#8B6508] rounded-r opacity-70"></div>
+                                <div className="absolute inset-2 border-2 border-[#D4AF37]/30 rounded-r-lg pointer-events-none"></div>
+                                <div className="absolute inset-4 border border-[#D4AF37]/10 rounded-r-md pointer-events-none"></div>
+                                
+                                <Icon name="cross" size={50} className="text-[#D4AF37] mb-8 drop-shadow-[0_0_15px_rgba(212,175,55,0.6)]" />
+                                <h3 className="font-serif-classic text-[#D4AF37] text-2xl uppercase tracking-[0.3em] font-black text-center px-4 drop-shadow-md">
+                                    {lang === 'en' ? "Holy Bible" : "Bíblia Sagrada"}
+                                </h3>
+                                
+                                <div className="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute top-3 right-5 w-6 h-6 border-t-2 border-r-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-[#D4AF37]/60"></div>
+                                <div className="absolute bottom-3 right-5 w-6 h-6 border-b-2 border-r-2 border-[#D4AF37]/60"></div>
+                            </div>
+                            <p className="mt-12 text-[#D4AF37] font-bold uppercase tracking-widest text-sm animate-pulse drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] bg-black/50 px-6 py-2 rounded-full border border-[#D4AF37]/30">
+                                {lang === 'en' ? "Tap to open the scriptures" : "Toque para abrir as escrituras"}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="bible-card text-center animate-fadeIn w-full max-w-4xl mx-auto">
+                            <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">Illuminated Manuscript</p>
+                            <p className="text-zinc-400 font-sans-ui text-xs mb-8 uppercase tracking-widest">
+                                {lang === 'en' ? "Tap the glowing text to decode." : "Toque no texto brilhante para descodificar."}
+                            </p>
+                            
+                            <div className="text-3xl md:text-5xl font-serif-classic italic leading-relaxed text-zinc-200 mb-6 p-8 border border-[#D4AF37]/20 bg-black/60 shadow-inner rounded cursor-default">
+                                {renderVerse()}
+                            </div>
+
+                            {openKey && (
+                                <div className="bg-[#d4c4a8] bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] border-2 border-[#a89473] rounded p-6 mt-6 shadow-[inset_0_0_30px_rgba(139,69,19,0.3),0_15px_30px_rgba(0,0,0,0.6)] text-[#4a3622] relative overflow-hidden flex gap-6 items-center animate-slideDownFade text-left">
+                                    <div><Icon name={glossary[openKey].icon} size={40} className="text-[#8B6508]" /></div>
+                                    <div className="z-10 relative">
+                                        <p className="font-sans-ui font-black text-sm uppercase tracking-widest text-[#5c3c08] mb-1">{t(glossary[openKey].title, lang)}</p>
+                                        <p className="font-serif-classic text-2xl font-bold text-[#3e2723] mb-3">"{t(glossary[openKey].en, lang)}"</p>
+                                        <p className="font-serif-classic italic text-lg leading-relaxed text-[#6d4c41]">{t(glossary[openKey].sketch, lang)}</p>
+                                    </div>
+                                    <div className="absolute right-[-10%] top-[-30%] w-[150px] h-[150px] opacity-[0.08] mix-blend-multiply flex items-center justify-center filter sepia contrast-150 pointer-events-none">
+                                        <Icon name={glossary[openKey].icon} size={130} />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const WritingSlide = ({ s, lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-8 animate-fadeIn z-10 text-center">
+                <Icon name="feather-pointed" size={50} className="text-[#D4AF37] mb-8 opacity-80" />
+                <h2 className="text-3xl font-sans-ui font-black mb-8 text-white uppercase tracking-widest">{t(s.title, lang)}</h2>
+                <p className="text-2xl text-zinc-300 font-serif-classic italic leading-relaxed mb-8">{t(s.sub, lang)}</p>
+                <div className="bg-[#050a14]/80 border border-[#1a2c54]/50 p-8 w-full text-left rounded shadow-xl">
+                    <p className="text-[#D4AF37] font-bold uppercase tracking-widest text-xs mb-4">Prompt</p>
+                    <p className="text-2xl text-zinc-200 font-serif-classic italic">{t(s.prompt, lang)}</p>
+                </div>
+            </div>
+        );
+
+        const PrayerRoom = ({ lang }) => {
+            const [recording, setRecording] = useState(false);
+            const [recorded, setRecorded] = useState(false);
+            const [progress, setProgress] = useState(0);
+
+            useEffect(() => {
+                let interval;
+                if (recording) { interval = setInterval(() => { setProgress(p => { if (p >= 100) { setRecording(false); setRecorded(true); return 100; } return p + 2; }); }, 100); }
+                return () => clearInterval(interval);
+            }, [recording]);
+
+            const statusText = recording ? (lang === 'en' ? "Recording..." : "A gravar...") : recorded ? (lang === 'en' ? "Prayer Sent" : "Oração Enviada") : (lang === 'en' ? "Tap to Record" : "Toque para Gravar");
+
+            return (
+                <div className="bible-card text-center animate-fadeIn mx-auto z-10 max-w-3xl">
+                    <p className="text-[#D4AF37] font-sans-ui font-bold tracking-[0.3em] text-[10px] uppercase mb-4">The Prayer Room</p>
+                    <h2 className="text-5xl font-serif-classic italic text-white mb-6">Speak Life</h2>
+                    <p className="text-zinc-400 font-sans-ui text-base mb-10">{lang === 'en' ? "Read the prayer aloud. Practice 'I AM' and 'YOU ARE'." : "Leia a oração em voz alta. Pratique 'I AM' e 'YOU ARE'."}</p>
+
+                    <div className="bg-[#02040a] border border-[#1a2c54] p-8 md:p-12 mb-10 rounded shadow-inner">
+                        <p className="text-3xl md:text-4xl font-serif-classic italic text-zinc-200 leading-relaxed">
+                            "God, You <span className="text-[#D4AF37] font-bold">are</span> great.<br/><br/>
+                            I <span className="text-[#D4AF37] font-bold">am</span> Your child.<br/><br/>
+                            We <span className="text-[#D4AF37] font-bold">are</span> safe with You.<br/><br/>
+                            Amen."
+                        </p>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                        <button onClick={() => { if(!recorded && !recording){ setRecording(true); setProgress(0); } }} disabled={recorded}
+                            className={`w-24 h-24 rounded-full flex items-center justify-center transition-all ${recording ? 'bg-red-900 text-red-500 animate-pulse shadow-[0_0_40px_rgba(220,38,38,0.6)]' : recorded ? 'bg-[#1a2c54] text-[#8ba8cc] border border-[#8ba8cc] shadow-[0_0_20px_rgba(139,168,204,0.3)]' : 'bg-black border border-[#D4AF37] text-[#D4AF37] hover:bg-[#0a1128] hover:scale-105 shadow-[0_0_15px_rgba(212,175,55,0.3)]'}`}>
+                            <Icon name={recorded ? "check" : "microphone-lines"} size={40} />
+                        </button>
+                        {recording && (<div className="w-56 h-2 bg-zinc-800 mt-6 rounded-full overflow-hidden border border-zinc-700"><div className="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all" style={{width: `${progress}%`}}></div></div>)}
+                        <p className="mt-6 text-sm font-bold uppercase tracking-widest text-[#D4AF37]">{statusText}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const EndSlide = ({ lang }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto text-center p-8 animate-fadeIn z-10">
+                <Icon name="star" size={80} className="text-[#D4AF37] mb-8 opacity-90 drop-shadow-[0_0_30px_rgba(212,175,55,1)] animate-pulse" />
+                <h1 className="text-5xl md:text-7xl font-serif-classic italic mb-6 text-white tracking-tight drop-shadow-lg">The star shines.</h1>
+                <p className="text-[#8ba8cc] font-sans-ui text-sm font-bold tracking-[0.3em] uppercase mb-12">
+                    {lang === 'en' ? "The King is born." : "O Rei nasceu."}
+                </p>
+                <button className="btn-gold px-12 py-4 text-sm" onClick={() => window.location.reload()}>{lang === 'en' ? 'Return to the sky' : 'Voltar ao Início'}</button>
+            </div>
+        );
+
+        // ==========================================
+        // 📚 25 SLIDES DATA (A1 Easy Reader)
+        // ==========================================
+        const SLIDES_DATA = [
+            { type: "cover", title: { en: "The Star in the Night", pt: "A Estrela na Noite" }, subtitle: { en: "The Birth of Jesus", pt: "O Nascimento de Jesus" }, level: "A1 (Beginner)", grammar: "Verb To Be" }, // 0
+            { type: "guide", title: { en: "Teacher's Guide", pt: "Guia do Professor" }, content: { en: "Welcome to WOLFAITH: The First Steps. This A1 Easy Reader focuses on the Nativity story. Students will learn basic Family/Place vocabulary and the absolute foundation of English: The Verb 'To Be'.", pt: "Bem-vindo ao WOLFAITH: The First Steps. Este Easy Reader A1 foca na história da Natividade. Os alunos aprenderão vocabulário básico de Família/Lugares e a fundação absoluta do Inglês: O Verbo 'To Be'." } }, // 1
+            { type: "discussion", icon: "sun", title: { en: "Day or Night?", pt: "Dia ou Noite?" }, question: { en: "Do you like the day or the night?", pt: "Gostas do dia ou da noite?" }, hint: { en: "I like the day because... / I like the night because...", pt: "Eu gosto do dia porque... / Eu gosto da noite porque..." } }, // 2
+            { type: "lexicon", title: { en: "Family Words", pt: "Palavras de Família" }, words: [ { word: "Mother", icon: "person-dress", meaning: { en: "A female parent", pt: "Mãe" } }, { word: "Father", icon: "person", meaning: { en: "A male parent", pt: "Pai" } }, { word: "Baby", icon: "child", meaning: { en: "A very young child", pt: "Bebé" } } ] }, // 3
+            { type: "reader", chapter: 1, title: { en: "Mary and Joseph", pt: "Maria e José" }, chunks: [ { en: "This is Mary.", pt: "Esta é a Maria." }, { en: "She is a mother.", pt: "Ela é uma mãe." }, { en: "This is Joseph.", pt: "Este é o José." }, { en: "He is a father.", pt: "Ele é um pai." } ] }, // 4
+            { type: "grammar", title: { en: "Verb To Be", pt: "Verbo Ser/Estar" }, subtitle: { en: "Talking about me and you.", pt: "Falar sobre mim e ti." }, rules: [ { enPrefix: "I", enVerb: "am", ptTranslation: "(Eu sou / estou)", enExample: "I am a student." }, { enPrefix: "You", enVerb: "are", ptTranslation: "(Tu és / estás)", enExample: "You are my friend." } ] }, // 5
+            { type: "grammar", title: { en: "Verb To Be", pt: "Verbo Ser/Estar" }, subtitle: { en: "Talking about one person or thing.", pt: "Falar sobre uma pessoa ou coisa." }, rules: [ { enPrefix: "He", enVerb: "is", ptTranslation: "(Ele é / está)", enExample: "He is a father." }, { enPrefix: "She", enVerb: "is", ptTranslation: "(Ela é / está)", enExample: "She is a mother." } ] }, // 6
+            { type: "grammar", title: { en: "Verb To Be", pt: "Verbo Ser/Estar" }, subtitle: { en: "Talking about many people.", pt: "Falar sobre muitas pessoas." }, rules: [ { enPrefix: "We", enVerb: "are", ptTranslation: "(Nós somos / estamos)", enExample: "We are family." }, { enPrefix: "They", enVerb: "are", ptTranslation: "(Eles são / estão)", enExample: "They are happy." } ] }, // 7
+            { type: "constellation", title: { en: "The Constellation", pt: "A Constelação" }, instruction: { en: "Connect the stars in order.", pt: "Liga as estrelas por ordem." }, targetPhrase: "Mary is a mother.", stars: [ {id: 1, word: "Mary", x: 30, y: 30}, {id: 2, word: "is", x: 50, y: 70}, {id: 3, word: "a", x: 70, y: 40}, {id: 4, word: "mother.", x: 80, y: 80} ], order: [1, 2, 3, 4] }, // 8
+            { type: "lexicon", title: { en: "Places", pt: "Lugares" }, words: [ { word: "Town", icon: "house-chimney", meaning: { en: "A small city", pt: "Vila / Cidade pequena" } }, { word: "Stable", icon: "horse-head", meaning: { en: "A house for animals", pt: "Estábulo" } }, { word: "Star", icon: "star", meaning: { en: "A light in the sky", pt: "Estrela" } } ] }, // 9
+            { type: "reader", chapter: 2, title: { en: "The Journey", pt: "A Viagem" }, chunks: [ { en: "Mary and Joseph travel.", pt: "Maria e José viajam." }, { en: "They are in Bethlehem.", pt: "Eles estão em Belém." }, { en: "It is a small town.", pt: "É uma vila pequena." } ] }, // 10
+            { type: "constellation", title: { en: "The Constellation", pt: "A Constelação" }, instruction: { en: "Connect the stars in order.", pt: "Liga as estrelas por ordem." }, targetPhrase: "They are in a town.", stars: [ {id: 1, word: "They", x: 20, y: 50}, {id: 2, word: "are", x: 40, y: 20}, {id: 3, word: "in", x: 60, y: 60}, {id: 4, word: "a", x: 75, y: 30}, {id: 5, word: "town.", x: 85, y: 70} ], order: [1, 2, 3, 4, 5] }, // 11
+            { type: "discussion", icon: "person-walking-luggage", title: { en: "Journeys", pt: "Viagens" }, question: { en: "Do you like to travel?", pt: "Gostas de viajar?" }, hint: { en: "Yes, I like to travel to... / No, I prefer to stay in...", pt: "Sim, gosto de viajar para... / Não, prefiro ficar em..." } }, // 12
+            { type: "lexicon", title: { en: "Animals", pt: "Animais" }, words: [ { word: "Sheep", emoji: "🐑", meaning: { en: "A woolly animal", pt: "Ovelha" } }, { word: "Cow", emoji: "🐄", meaning: { en: "An animal that gives milk", pt: "Vaca" } }, { word: "Donkey", emoji: "🐴", meaning: { en: "A working animal", pt: "Burro" } } ] }, // 13
+            { type: "reader", chapter: 3, title: { en: "No Room", pt: "Não Há Espaço" }, chunks: [ { en: "There are many people.", pt: "Há muitas pessoas." }, { en: "They are not in a house.", pt: "Eles não estão numa casa." }, { en: "They are in a stable.", pt: "Eles estão num estábulo." }, { en: "They are with the animals.", pt: "Eles estão com os animais." } ] }, // 14
+            { type: "grammar", title: { en: "Negative", pt: "Negativa" }, subtitle: { en: "Saying NO with the Verb To Be.", pt: "Dizer NÃO com o Verbo Ser/Estar." }, rules: [ { enPrefix: "He", enVerb: "is not", ptTranslation: "(Ele não é / não está)", enExample: "He is not angry." }, { enPrefix: "They", enVerb: "are not", ptTranslation: "(Eles não são / não estão)", enExample: "They are not in a house." } ] }, // 15
+            { type: "constellation", title: { en: "The Constellation", pt: "A Constelação" }, instruction: { en: "Connect the stars in order.", pt: "Liga as estrelas por ordem." }, targetPhrase: "He is not in a house.", stars: [ {id: 1, word: "He", x: 25, y: 70}, {id: 2, word: "is", x: 45, y: 30}, {id: 3, word: "not", x: 60, y: 80}, {id: 4, word: "in a", x: 75, y: 40}, {id: 5, word: "house.", x: 90, y: 60} ], order: [1, 2, 3, 4, 5] }, // 16
+            { type: "reader", chapter: 4, title: { en: "The Baby", pt: "O Bebé" }, chunks: [ { en: "Jesus is born.", pt: "Jesus nasce." }, { en: "He is a baby.", pt: "Ele é um bebé." }, { en: "He is the Son of God.", pt: "Ele é o Filho de Deus." } ] }, // 17
+            { type: "discussion", icon: "crown", title: { en: "The King", pt: "O Rei" }, question: { en: "Jesus is a King. But He is in a stable. Why?", pt: "Jesus é um Rei. Mas Ele está num estábulo. Porquê?" }, hint: { en: "I think He is humble... / He wants to show love to...", pt: "Eu acho que Ele é humilde... / Ele quer mostrar amor a..." } }, // 18
+            { type: "reader", chapter: 5, title: { en: "The Star", pt: "A Estrela" }, chunks: [ { en: "It is night.", pt: "É de noite." }, { en: "A star is in the sky.", pt: "Uma estrela está no céu." }, { en: "The star is bright.", pt: "A estrela é brilhante." }, { en: "God is good.", pt: "Deus é bom." } ] }, // 19
+            { type: "illuminated" }, // 20
+            { type: "sandbox", title: { en: "Grammar Builder", pt: "Construtor de Gramática" } }, // 21
+            { type: "writing", title: { en: "The Scribe's Journal", pt: "O Diário do Escriba" }, sub: { en: "Write about who you are in God.", pt: "Escreve sobre quem tu és em Deus." }, prompt: { en: "I am... (e.g., I am a child of God, I am safe, I am loved).", pt: "I am... (ex: Sou filho de Deus, estou seguro, sou amado)." } }, // 22
+            { type: "writing", title: { en: "The Scribe's Journal", pt: "O Diário do Escriba" }, sub: { en: "Write about who God is.", pt: "Escreve sobre quem Deus é." }, prompt: { en: "God is... (e.g., God is good, God is light, God is love).", pt: "God is... (ex: Deus é bom, Deus é luz, Deus é amor)." } }, // 23
+            { type: "prayer" }, // 24
+            { type: "end" } // 25
+        ];
+
+        // --- MAIN APP ---
+        function App() {
+            const [slideIdx, setSlideIdx] = useState(0);
+            const [lang, setLang] = useState('en');
+
+            const toggleLang = () => setLang(l => l === 'en' ? 'pt' : 'en');
+            const next = () => { if (slideIdx < SLIDES_DATA.length - 1) setSlideIdx(s => s + 1); };
+            const prev = () => { if (slideIdx > 0) setSlideIdx(s => s - 1); };
+
+            const current = SLIDES_DATA[slideIdx];
+
+            const renderSlide = () => {
+                switch (current.type) {
+                    case "cover": return <CoverSlide s={current} lang={lang} next={next} />;
+                    case "guide": return <GuideSlide s={current} lang={lang} />;
+                    case "lexicon": return <LexiconSlide s={current} lang={lang} />;
+                    case "reader": return <ReaderSlide s={current} lang={lang} />;
+                    case "grammar": return <GrammarSlide s={current} lang={lang} />;
+                    case "constellation": return <ConstellationSlide key={slideIdx} s={current} lang={lang} nextStep={next} />;
+                    case "discussion": return <DiscussionSlide s={current} lang={lang} />;
+                    case "illuminated": return <IlluminatedText lang={lang} />;
+                    case "sandbox": return <SandboxSlide s={current} lang={lang} />;
+                    case "prayer": return <PrayerRoom lang={lang} />;
+                    case "writing": return <WritingSlide s={current} lang={lang} />;
+                    case "end": return <EndSlide lang={lang} />;
+                    default: return <div className="text-white text-2xl z-10">Slide not found.</div>;
+                }
+            };
+
+            return (
+                <div className="w-full h-screen relative flex flex-col font-sans-ui selection:bg-[#D4AF37]/40 selection:text-white bg-[#03060a]">
+                    <div className="leather-overlay"></div>
+                    <div className="night-sky"></div>
+                    <div className="star-glow"></div>
+                    <div className="gilded-edges gilded-edge-left"></div>
+                    <div className="gilded-edges gilded-edge-right"></div>
+                    <div className="gold-foil-frame"></div>
+                    <div className="bookmark-ribbon"></div>
+                    
+                    <TeacherTools lang={lang} toggleLang={toggleLang} />
+
+                    <div className="flex-1 relative z-10 w-full h-full overflow-y-auto safe-scroll-container">
+                        <div className="safe-scroll-content">
+                            {renderSlide()}
+                        </div>
+                    </div>
+
+                    {/* Navigation Footer */}
+                    {slideIdx > 0 && current.type !== 'end' && (
+                        <div className="z-50 w-full p-6 absolute bottom-0 flex flex-col items-center bg-gradient-to-t from-black via-black/80 to-transparent">
+                            <div className="max-w-5xl w-full flex justify-between items-center relative">
+                                <button onClick={prev} disabled={slideIdx === 0} className="text-[#8ba8cc] hover:text-[#D4AF37] font-bold text-xs uppercase tracking-widest disabled:opacity-30 transition-colors flex items-center gap-2 drop-shadow-md">
+                                    <Icon name="chevron-left" size={14} /> {lang === 'en' ? 'Back' : 'Anterior'}
+                                </button>
+                                
+                                <div className="absolute left-1/2 transform -translate-x-1/2 text-[#D4AF37] font-bold tracking-[0.3em] text-[10px] uppercase hidden sm:block opacity-70">
+                                    {lang === 'en' ? 'PAGE' : 'PÁGINA'} {slideIdx + 1} {lang === 'en' ? 'OF' : 'DE'} {SLIDES_DATA.length}
+                                </div>
+
+                                <button onClick={next} disabled={slideIdx === SLIDES_DATA.length - 1} className="text-[#8ba8cc] hover:text-[#D4AF37] font-bold text-xs uppercase tracking-widest disabled:opacity-30 transition-colors flex items-center gap-2 drop-shadow-md">
+                                    {lang === 'en' ? 'Next' : 'Próximo'} <Icon name="chevron-right" size={14} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+    </script>
+</body>
+</html>
